@@ -1,0 +1,7 @@
+firebase-admin
+google-generativeai
+python-dotenv
+apscheduler
+openai
+flask
+flask-cors

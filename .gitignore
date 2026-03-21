@@ -1,0 +1,6 @@
+.env
+.venv
+venv
+*firebase-adminsdk.json
+*.log
+__pycache__/

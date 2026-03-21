@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoAgriGrid - Hydroponics AI Dashboard</title>
+    <meta name="description" content="Real-time hydroponics AI control center. Monitor sensors, control devices, and get AI recommendations.">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/hydroponics.css">
+</head>
+<body class="hydro-body">
+
+    <!-- Header -->
+    <header class="hydro-header">
+        <a href="index.html" class="hydro-logo">
+            <img src="images/main_logo.png" alt="Logo" style="height: 48px; width: auto; object-fit: contain; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.4);">
+            <span>EcoAgriGrid</span>
+        </a>
+        <div class="header-center">
+            <h1 class="header-title">Hydroponics AI Control Center</h1>
+            <div class="header-node">
+                <span class="node-dot" id="nodeDot"></span>
+                <select id="nodeSwitcher"
+                    style="background:transparent;border:1px solid rgba(80,200,120,0.3);color:#7aad90;border-radius:8px;padding:2px 8px;font-size:12px;cursor:pointer;outline:none;"
+                    title="Switch grow node">
+                    <option value="node_02">Node: node_02</option>
+                </select>
+                <span> | </span>
+                <span id="connStatus">Connecting...</span>
+            </div>
+        </div>
+        <div class="header-right" style="display:flex;align-items:center;gap:12px;">
+            <button id="notifBell"
+                onclick="requestNotificationPermission()"
+                title="Enable push alerts"
+                style="background:rgba(80,200,120,0.1);border:1px solid rgba(80,200,120,0.3);color:#888;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.3s;"
+            >🔔</button>
+            <div class="agent-status-badge" id="agentStatusBadge">Agent: PENDING</div>
+        </div>
+    </header>
+
+    <main class="hydro-main">
+
+        <!-- Row 1: Mode Selector Strip -->
+        <div class="mode-strip glass-card">
+            <div class="mode-strip-label"><i class="fas fa-robot"></i> AI Agent Mode</div>
+            <div class="mode-buttons">
+                <button class="mode-btn active" data-mode="AUTO">
+                    <i class="fas fa-bolt"></i> AUTO
+                    <span class="mode-desc">Fully autonomous</span>
+                </button>
+                <button class="mode-btn" data-mode="SEMI_AUTO">
+                    <i class="fas fa-user-check"></i> SEMI-AUTO
+                    <span class="mode-desc">Needs your approval</span>
+                </button>
+                <button class="mode-btn" data-mode="ADVISORY">
+                    <i class="fas fa-eye"></i> ADVISORY
+                    <span class="mode-desc">Suggestions only</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Row 2: Main Dashboard Grid -->
+        <div class="dashboard-grid">
+
+            <!-- LEFT: Sensors + Charts -->
+            <div class="left-panel">
+
+                <!-- Farmer Dashboard / Crop Profile -->
+                <div class="glass-card crop-section" style="margin-bottom: 20px; position: relative; overflow: hidden;">
+                    <div class="section-header">
+                        <h2><i class="fas fa-leaf"></i> Farmer Dashboard</h2>
+                    </div>
+                    <div style="display:flex; justify-content: space-between; align-items: center; padding: 0 10px; margin-top: 5px;">
+                        <div style="z-index: 2;">
+                            <p style="font-size:12px; color:#888; text-transform:uppercase; letter-spacing:1px; margin-bottom:5px;">Current Crop</p>
+                            <h3 id="cropName" style="color:#50c878; font-size:32px; margin: 0 0 5px 0; font-weight: 700;">Loading...</h3>
+                            <p style="font-size:14px; color:#ccc;"><i class="fas fa-map-marker-alt" style="color:#50c878; margin-right:5px;"></i> <span id="cropLocation">Loading...</span></p>
+                            <p style="font-size:12px; color:#999; margin-top:5px;"><i class="fas fa-calendar-alt" style="color:#50c878; margin-right:5px;"></i> Planted: <span id="plantingDate">--</span></p>
+                        </div>
+                        <div style="z-index: 2;">
+                            <img id="cropImage" src="" alt="Crop Image" style="height:90px; object-fit:contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5)); display:none;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sensor Telemetry -->
+                <div class="glass-card sensor-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-satellite-dish"></i> Live Telemetry</h2>
+                        <div class="live-badge"><span class="pulse-dot"></span> LIVE</div>
+                    </div>
+                    <div class="sensor-grid">
+                        <div class="sensor-card ph clickable" id="gauge-ph" data-sensor="ph">
+                            <div class="sensor-icon"><i class="fas fa-flask"></i></div>
+                            <div class="sensor-info">
+                                <div class="sensor-value" id="val-ph">--</div>
+                                <div class="sensor-label">pH Level</div>
+                            </div>
+                            <div class="sensor-status" id="status-ph"></div>
+                            <div class="sensor-trend-icon"><i class="fas fa-chart-line"></i></div>
+                        </div>
+                        <div class="sensor-card ec clickable" id="gauge-ec" data-sensor="ec">
+                            <div class="sensor-icon"><i class="fas fa-tachometer-alt"></i></div>
+                            <div class="sensor-info">
+                                <div class="sensor-value" id="val-ec">--</div>
+                                <div class="sensor-label">EC (mS/cm)</div>
+                            </div>
+                            <div class="sensor-status" id="status-ec"></div>
+                            <div class="sensor-trend-icon"><i class="fas fa-chart-line"></i></div>
+                        </div>
+                        <div class="sensor-card wtemp clickable" id="gauge-wtemp" data-sensor="water_temp">
+                            <div class="sensor-icon"><i class="fas fa-thermometer-half"></i></div>
+                            <div class="sensor-info">
+                                <div class="sensor-value" id="val-wtemp">--</div>
+                                <div class="sensor-label">Water Temp °C</div>
+                            </div>
+                            <div class="sensor-status" id="status-wtemp"></div>
+                            <div class="sensor-trend-icon"><i class="fas fa-chart-line"></i></div>
+                        </div>
+                        <div class="sensor-card atemp clickable" id="gauge-atemp" data-sensor="air_temp">
+                            <div class="sensor-icon"><i class="fas fa-wind"></i></div>
+                            <div class="sensor-info">
+                                <div class="sensor-value" id="val-atemp">--</div>
+                                <div class="sensor-label">Air Temp °C</div>
+                            </div>
+                            <div class="sensor-status" id="status-atemp"></div>
+                            <div class="sensor-trend-icon"><i class="fas fa-chart-line"></i></div>
+                        </div>
+                        <div class="sensor-card humidity clickable" id="gauge-humidity" data-sensor="humidity">
+                            <div class="sensor-icon"><i class="fas fa-droplet"></i></div>
+                            <div class="sensor-info">
+                                <div class="sensor-value" id="val-humidity">--</div>
+                                <div class="sensor-label">Humidity %</div>
+                            </div>
+                            <div class="sensor-status" id="status-humidity"></div>
+                            <div class="sensor-trend-icon"><i class="fas fa-chart-line"></i></div>
+                        </div>
+                        <div class="sensor-card wlevel clickable" id="gauge-wlevel" data-sensor="water_level">
+                            <div class="sensor-icon"><i class="fas fa-water"></i></div>
+                            <div class="sensor-info">
+                                <div class="sensor-value" id="val-wlevel">--</div>
+                                <div class="sensor-label">Water Level</div>
+                            </div>
+                            <div class="sensor-status" id="status-wlevel"></div>
+                            <div class="sensor-trend-icon"><i class="fas fa-chart-line"></i></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Historical Trends Chart -->
+                <div class="glass-card chart-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-chart-area"></i> Sensor Historical Trends</h2>
+                        <div class="chart-legend">
+                            <span class="legend-dot" style="background:#ff9ff3"></span> pH
+                            <span class="legend-dot" style="background:#48dbfb; margin-left:10px;"></span> EC
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="hydroChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: AI Agent Panel + Devices -->
+            <div class="right-panel">
+
+                <!-- AI Agent Panel -->
+                <div class="glass-card ai-panel">
+                    <div class="ai-panel-header">
+                        <img src="images/hydro_ai_agent.png" alt="Hydro AI Agent" class="ai-robot-img">
+                        <div class="ai-panel-title">
+                            <h3>Hydroponics AI Agent</h3>
+                            <p>Powered by Gemini 2.5</p>
+                        </div>
+                    </div>
+                    <div class="ai-logs-section">
+                        <div class="ai-logs-label"><i class="fas fa-terminal"></i> Action Logs</div>
+                        <div class="log-container" id="aiLogs">
+                            <div class="log-placeholder">Waiting for AI Decisions...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Device Controls -->
+                <div class="glass-card devices-panel">
+                    <div class="section-header">
+                        <h2><i class="fas fa-sliders-h"></i> Hardware Overrides</h2>
+                        <span class="override-note">SEMI-AUTO / ADVISORY mode recommended</span>
+                    </div>
+                    <div class="device-list" id="deviceList">
+                        <div class="device-placeholder"><i class="fas fa-circle-notch fa-spin"></i> Loading Actuators...</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Graph Modal -->
+    <div class="modal-overlay" id="graphModal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeModalBtn">&times;</button>
+            <div class="modal-header">
+                <h3 id="modalSensorTitle">Sensor Data</h3>
+            </div>
+            <div class="modal-chart-container">
+                <canvas id="modalChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEMI_AUTO Approval Modal -->
+    <div class="approval-overlay" id="approvalModal">
+        <div class="approval-modal">
+            <div class="approval-header">
+                <span class="approval-badge">⚠️ AI Command Pending Approval</span>
+                <span class="approval-mode-tag">SEMI-AUTO</span>
+            </div>
+            <div class="approval-body">
+                <div class="approval-device" id="approvalDevice">Loading...</div>
+                <div class="approval-action" id="approvalAction"></div>
+                <div class="approval-reasoning" id="approvalReasoning"></div>
+                <div class="approval-duration" id="approvalDuration"></div>
+            </div>
+            <div class="approval-footer">
+                <button class="approval-btn reject" id="approvalRejectBtn">
+                    <i class="fas fa-times"></i> Reject
+                </button>
+                <button class="approval-btn approve" id="approvalApproveBtn">
+                    <i class="fas fa-check"></i> Approve & Execute
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget-btn" id="chatWidgetBtn" title="Ask AI Agent">
+        <img src="images/hydro_ai_agent.png" alt="AI Agent" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+    </div>
+    
+    <div class="chat-panel" id="chatPanel">
+        <div class="chat-header">
+            <div class="chat-header-info">
+                <i class="fas fa-robot"></i>
+                <span>Agent node_02</span>
+            </div>
+            <span class="chat-close" id="chatCloseBtn">&times;</span>
+        </div>
+        <div class="chat-body" id="chatBody">
+            <div class="chat-bubble chat-ai">Hello! I am your active commander AI. How can I help you manage your hydroponics system today?</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chatInput" placeholder="Ask AI or issue a command...">
+            <button class="chat-send" id="chatSendBtn"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    
+    <script src="js/firebase-config.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
+    <script src="js/notifications.js"></script>
+    <script src="js/hydroponics.js"></script>
+    <script>
+        // Auto-init push notifications on page load (no permission prompt yet)
+        document.addEventListener('DOMContentLoaded', () => initPushNotifications());
+    </script>
+
+</body>
+</html>

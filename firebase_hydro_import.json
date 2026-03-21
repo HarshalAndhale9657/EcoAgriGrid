@@ -1,0 +1,303 @@
+{
+  "nodes": {
+    "node_02": {
+      "active": true,
+      "label": "Zone 2 — Main Grow",
+      "crop": "Tomatoes",
+      "location": "Greenhouse A"
+    }
+  },
+  "node_02": {
+    "ai_logs": {
+      "log_1773780206": {
+        "message": "Air temperature high. Improve ventilation or cooling to avoid growth stress.",
+        "timestamp": 1773780206
+      }
+    },
+    "scheduled_tasks": {
+      "morning_nutrient_topup": {
+        "enabled": false,
+        "time": "07:00",
+        "device": "nutrient_pump_A",
+        "action": "DOSE",
+        "duration_sec": 10,
+        "check_sensor": "ec",
+        "check_below_min": true,
+        "description": "Morning EC top-up — only doses if EC is below minimum threshold"
+      },
+      "daily_system_flush": {
+        "enabled": false,
+        "time": "09:00",
+        "device": "fresh_water_pump",
+        "action": "DOSE",
+        "duration_sec": 15,
+        "check_sensor": "ec",
+        "check_below_min": false,
+        "description": "Dilution flush — only runs if EC is above maximum threshold"
+      },
+      "evening_ph_check": {
+        "enabled": false,
+        "time": "18:00",
+        "device": "ph_pump_acid",
+        "action": "DOSE",
+        "duration_sec": 3,
+        "check_sensor": "ph",
+        "check_below_min": false,
+        "description": "Evening pH correction — only doses acid if pH is above maximum"
+      }
+    },
+    "alerts": {
+      "1773774782": {
+        "timestamp": 1773774782,
+        "type": "TEMP_HIGH",
+        "value": 5.699999999999999
+      }
+    },
+    "command_history": {
+      "cmd_0001": {
+        "device": "nutrient_pump_A",
+        "dose_ml": 120,
+        "executed_at": 0,
+        "result": "SUCCESS"
+      }
+    },
+    "command_queue": {
+      "cmd_001": {
+        "action": "DOSE",
+        "created_at": 0,
+        "device": "nutrient_pump_A",
+        "dose_ml": 120,
+        "duration_sec": 6,
+        "executed_at": 0,
+        "priority": "HIGH",
+        "status": "PENDING",
+        "target_controller": "esp32_master"
+      }
+    },
+    "control_policy": {
+      "automation_mode": "FULL_AUTO",
+      "emergency_stop": false,
+      "permissions": {
+        "climate_control": true,
+        "light_control": true,
+        "nutrient_dosing": true,
+        "ph_control": true
+      }
+    },
+    "daily_stats": {
+      "alerts_today": 0,
+      "nutrient_dosed_ml": 0,
+      "ph_corrections": 0,
+      "pump_runtime_sec": 0
+    },
+    "device_health": {
+      "esp32_master": {
+        "free_heap": 0,
+        "last_seen": 0,
+        "online": true,
+        "uptime": 0,
+        "wifi_strength": -48
+      }
+    },
+    "device_runtime": {
+      "circulation_pump": {
+        "busy": false,
+        "last_action": "ON",
+        "last_exec_time": 0
+      },
+      "exhaust_fan": {
+        "busy": false,
+        "last_action": "ON",
+        "last_exec_time": 0
+      },
+      "nutrient_pump_A": {
+        "busy": false,
+        "execution_status": "IDLE",
+        "last_dose_ml": 0,
+        "last_exec_time": 0
+      }
+    },
+    "devices": {
+      "circulation_pump": {
+        "controller": "esp32_master",
+        "flow_lpm": 10,
+        "gpio": 26,
+        "mode": "AUTO",
+        "present": true,
+        "state": "ON"
+      },
+      "cooling_pad": {
+        "present": false
+      },
+      "exhaust_fan": {
+        "controller": "esp32_master",
+        "gpio": 13,
+        "mode": "AUTO",
+        "present": true,
+        "state": "OFF"
+      },
+      "grow_light_zone_1": {
+        "controller": "esp32_master",
+        "gpio": 27,
+        "mode": "AUTO",
+        "present": true,
+        "state": "OFF"
+      },
+      "humidifier": {
+        "gpio": 19,
+        "present": false
+      },
+      "nutrient_pump_A": {
+        "controller": "esp32_master",
+        "flow_ml_sec": 20,
+        "gpio": 25,
+        "mode": "AUTO",
+        "present": true,
+        "state": "OFF"
+      },
+      "nutrient_pump_B": {
+        "present": false
+      },
+      "ph_pump_acid": {
+        "controller": "esp32_master",
+        "flow_ml_sec": 15,
+        "gpio": 16,
+        "mode": "AUTO",
+        "present": true,
+        "state": "OFF"
+      },
+      "fresh_water_pump": {
+        "controller": "esp32_master",
+        "flow_ml_per_sec": 20,
+        "gpio": 14,
+        "mode": "AUTO",
+        "present": true,
+        "state": "OFF",
+        "type": "pump"
+      },
+      "ro_system": {
+        "present": false
+      },
+      "uv_sterilizer": {
+        "present": false
+      }
+    },
+    "manual_override": {
+      "action": false,
+      "active": false,
+      "requested_at": 0,
+      "requested_by": "",
+      "target_device": ""
+    },
+    "node_state": {
+      "last_ai_cycle": 0,
+      "last_command_exec": 0,
+      "last_sensor_push": 0,
+      "system_status": "RUNNING"
+    },
+    "safety": {
+      "emergency_lock": false,
+      "max_daily_nutrient_dose_ml": 1000,
+      "max_single_dose_ml": 200,
+      "tank_low_level_cutoff": true,
+      "tank_low_level_ok": true,
+      "temperature_shutdown_air": 40,
+      "temperature_shutdown_water": 35
+    },
+    "sensor_faults": {
+      "ph_sensor": {
+        "fault_time": 0,
+        "last_fault": "CALIBRATION_DRIFT"
+      }
+    },
+    "sensors": {
+      "air_temp_sensor": {
+        "controller": "esp32_master",
+        "health": "OK",
+        "last_updated": 0,
+        "present": true,
+        "value": 29
+      },
+      "ec_sensor": {
+        "controller": "esp32_master",
+        "health": "OK",
+        "last_updated": 0,
+        "present": true,
+        "value": 1.8
+      },
+      "humidity_sensor": {
+        "controller": "esp32_master",
+        "health": "OK",
+        "last_updated": 0,
+        "present": true,
+        "value": 60
+      },
+      "ph_sensor": {
+        "controller": "esp32_master",
+        "health": "OK",
+        "last_updated": 0,
+        "present": true,
+        "value": 6.1
+      },
+      "water_level_sensor": {
+        "controller": "esp32_master",
+        "health": "DISCONNECTED",
+        "last_updated": 0,
+        "present": false,
+        "value": 0
+      },
+      "water_temp_sensor": {
+        "controller": "esp32_master",
+        "health": "OK",
+        "last_updated": 0,
+        "present": true,
+        "value": 26
+      }
+    },
+    "settings": {
+      "automation_mode": "AUTO"
+    },
+    "system_info": {
+      "controllers": {
+        "esp32_master": {
+          "online": true,
+          "role": "main_controller"
+        }
+      },
+      "created_at": 0,
+      "firmware_version": "v2.0",
+      "node_name": "NFT Lettuce Unit 1",
+      "system_type": "NFT",
+      "tank_volume_liters": 100
+    },
+    "system_status": {
+      "overall": "OPTIMAL",
+      "active_issues": [],
+      "last_action": "",
+      "last_checked": 0
+    },
+    "thresholds": {
+      "air_temperature": {
+        "max": 35,
+        "min": 15
+      },
+      "ec": {
+        "max": 3,
+        "min": 1
+      },
+      "humidity": {
+        "max": 80,
+        "min": 30
+      },
+      "light_hours": 18,
+      "ph": {
+        "max": 10,
+        "min": 4
+      },
+      "water_temperature": {
+        "max": 30,
+        "min": 15
+      }
+    }
+  }
+}
