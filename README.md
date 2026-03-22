@@ -5,7 +5,7 @@
   <img src="https://img.shields.io/badge/Firebase-Realtime_DB-orange?style=for-the-badge&logo=firebase" />
   <h1>🌱 EcoAgriGrid</h1>
   <h3>AI-Powered, Autonomous Hydroponics Control Center</h3>
-  <p>Winning hackathon project transforming rigid hardware automation into context-aware, LLM-driven agricultural intelligence.</p>
+  <p>Transforming rigid hardware automation into context-aware, LLM-driven agricultural intelligence.</p>
 </div>
 
 ---
