@@ -10,7 +10,7 @@ from threshold_reader import get_thresholds
 from control_settings_reader import get_control_settings
 from ai_log_writer import write_ai_log
 
-from ai_decision_engine import evaluate_with_gemini
+from ai_decision_engine import evaluate_with_openai
 from command_queue_writer import push_commands_to_firebase
 from push_notifier import send_anomaly_notification
 
@@ -125,7 +125,7 @@ def run_cycle(node_id):
                     status_notes.append(f"{label} too high ({val} > {t_max}).")
 
     if not anomaly_detected:
-        print("✅ Pre-screen: All parameters optimal. Skipping Gemini API.")
+        print("✅ Pre-screen: All parameters optimal. Skipping OpenAI API.")
         # Write a clean status node — NO log spam
         _write_system_status(node_id, "OPTIMAL", [], "")
         return "Optimal (Local)"
@@ -140,10 +140,10 @@ def run_cycle(node_id):
         print(f"⚠️ Push notification error (non-critical): {e}")
 
     # ==================================================
-    # 🧠 GEMINI AI DECISION ENGINE
+    # 🧠 OPENAI DECISION ENGINE
     # ==================================================
-    print("🧠 Pinging Gemini AI for analysis...")
-    ai_response = evaluate_with_gemini(
+    print("🧠 Pinging OpenAI for analysis...")
+    ai_response = evaluate_with_openai(
         node_id=node_id,
         sensor=sensor,
         hardware=hardware,
@@ -167,7 +167,7 @@ def run_cycle(node_id):
         print(f"ℹ️ Assessment: {status_summary} (No commands generated)")
         return "No Commands"
 
-    print(f"⚡ Gemini generated {len(commands)} commands.")
+    print(f"⚡ OpenAI generated {len(commands)} commands.")
 
     # Update system_status with what the AI is about to do
     first_cmd = commands[0]

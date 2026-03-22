@@ -1,38 +1,24 @@
 import json
-import itertools
 import os
-import google.generativeai as genai
+from openai import OpenAI
 from dotenv import load_dotenv
 
 load_dotenv()
 
 # ==================================================
-# Multi-Key Round-Robin Pool
-# Keys are loaded from the GEMINI_API_KEYS variable in .env
-# The engine will automatically rotate on 429 errors.
+# OpenAI API Initialization
 # ==================================================
-raw_keys = os.getenv("GEMINI_API_KEYS", "")
-API_KEYS = [k.strip() for k in raw_keys.split(",")] if raw_keys else []
+_openai_key = os.getenv("OPENAI_API_KEY", "")
+client = OpenAI(api_key=_openai_key) if _openai_key else None
 
-if not API_KEYS:
-    print("❌ Gemini: No API keys configured!")
+if not client:
+    print("❌ OpenAI: No API key configured!")
 
-# Cycle iterator — next() will rotate endlessly through the keys
-_key_cycle = itertools.cycle(enumerate(API_KEYS))
-_current_key_index = 0
+MODEL_NAME = "gpt-4o-mini"
 
-MODEL_NAME = "models/gemini-2.5-flash"
-
-
-def _get_model(api_key: str):
-    """Create a fresh Gemini model instance with the given API key."""
-    genai.configure(api_key=api_key)
-    return genai.GenerativeModel(MODEL_NAME)
-
-
-def evaluate_with_gemini(node_id, sensor, hardware, thresholds, farm, safety, mode):
-    if not API_KEYS:
-        print("❌ No API keys configured.")
+def evaluate_with_openai(node_id, sensor, hardware, thresholds, farm, safety, mode):
+    if not client:
+        print("❌ No API key configured.")
         return None
 
     system_prompt = f"""
@@ -74,36 +60,15 @@ def evaluate_with_gemini(node_id, sensor, hardware, thresholds, farm, safety, mo
     If no commands are needed or possible, leave the 'commands' array empty, but ALWAYS provide an accurate 'status_summary'.
     """
 
-    # Try all available keys before giving up
-    for attempt in range(len(API_KEYS)):
-        idx, api_key = next(_key_cycle)
-        try:
-            print(f"🔑 Using API Key #{idx + 1}")
-            m = _get_model(api_key)
-            response = m.generate_content(
-                system_prompt,
-                generation_config=genai.GenerationConfig(
-                    response_mime_type="application/json"
-                )
-            )
-            return json.loads(response.text)
+    try:
+        response = client.chat.completions.create(
+            model=MODEL_NAME,
+            messages=[{"role": "system", "content": system_prompt}],
+            response_format={"type": "json_object"},
+            temperature=0.2,
+        )
+        return json.loads(response.choices[0].message.content)
 
-        except Exception as e:
-            err_str = str(e)
-            is_key_error = (
-                "429" in err_str
-                or "quota" in err_str.lower()
-                or "400" in err_str
-                or "API_KEY_INVALID" in err_str
-                or "api key expired" in err_str.lower()
-                or "key expired" in err_str.lower()
-            )
-            if is_key_error:
-                print(f"⚠️  Key #{idx + 1} unusable ({('quota exceeded' if '429' in err_str else 'expired/invalid')}). Trying next key...")
-                continue  # rotate to next key
-            else:
-                print(f"Gemini Evaluation Error (Key #{idx + 1}): {e}")
-                return None
-
-    print("❌ All API keys exhausted or rate-limited. Returning None.")
-    return None
+    except Exception as e:
+        print(f"❌ OpenAI Evaluation Error: {e}")
+        return None
