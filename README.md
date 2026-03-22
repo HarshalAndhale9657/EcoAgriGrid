@@ -1,54 +1,44 @@
-# 🌱 EcoAgriGrid: AI-Powered Hydroponics Control Center
-
 <div align="center">
-  <h3>Intelligent, multi-node, autonomous hydroponics management powered by the Gemini LLM.</h3>
+  <img src="https://img.shields.io/badge/Status-Production_Ready-success?style=for-the-badge&logo=appveyor" />
+  <img src="https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python" />
+  <img src="https://img.shields.io/badge/OpenAI-GPT--4o--mini-black?style=for-the-badge&logo=openai" />
+  <img src="https://img.shields.io/badge/Firebase-Realtime_DB-orange?style=for-the-badge&logo=firebase" />
+  <h1>🌱 EcoAgriGrid</h1>
+  <h3>AI-Powered, Autonomous Hydroponics Control Center</h3>
+  <p>Winning hackathon project transforming rigid hardware automation into context-aware, LLM-driven agricultural intelligence.</p>
 </div>
 
-<br />
+---
 
-## 📖 Overview
+## 📖 The Problem: Fragile "Dumb" Automation
 
-The **EcoAgriGrid Hydroponics AI Agent** is a production-ready, highly decoupled system for managing commercial and personal hydroponics setups. Rather than relying on hardcoded C++ logic on microcontrollers, this project turns the ESP32 into a "Thin Client" that simply streams sensor data and executes commands. 
+By 2050, global food demand will increase by **60%**, while traditional agriculture already consumes **70% of the world's freshwater**. Controlled Environment Agriculture (CEA), like hydroponics, uses **90% less water** and yields **10x more produce**.
 
-The heavy lifting—anomaly detection, crop-specific thresholding, cross-sensor analysis, and decision-making—is handled by a Python-based AI Backend powered by the **Gemini Large Language Model**.
+**The Catch:** Hydroponics is unforgiving. A sudden deviation in pH or Electrical Conductivity (EC) can cause root death within 24 hours. Current industrial systems rely on rigid `If-This-Then-That` microcontroller logic. 
+- ❌ **Blind Dosing:** If a sensor drifts, traditional systems continuously dump acid into the reservoir, poisoning the crop.
+- ❌ **Overwhelming Alerts:** Farmers face alert fatigue, receiving raw data instead of actionable solutions.
+- ❌ **Yield Loss:** Automation misfires result in a 20-30% annual crop loss for medium-scale farmers.
+
+## ✨ The Solution: EcoAgriGrid
+
+**EcoAgriGrid** fundamentally abstracts decision-making away from the hardware. It turns IoT microcontrollers (ESP32) into **Thin Clients** that simply stream telemetry and execute API commands. The heavy lifting is routed to our highly decoupled Python backend powered by the **GPT-4o** Large Language Model.
+
+The AI analyzes complex multi-variable telemetry, references biological crop profiles, and generates exact JSON commands to correct anomalies—replicating the real-time decisions of an expert agronomist.
+
+### 🌟 Key Capabilities
+- 🧠 **Context-Aware LLM Engine:** Instead of triggering an alarm, the AI understands the biological context (e.g., "EC is 4.0, max is 3.0 mS/cm") and generates precise corrective commands (`DOSE fresh_water_pump for 10s`).
+- 🛡️ **3-Tiered Autonomy:**
+  - **Advisory:** AI suggests actions in logs.
+  - **Semi-Auto:** Commands are queued as `WAITING_CONFIRMATION` pending human approval on the dashboard.
+  - **Full-Auto:** Closed-loop, zero-touch operational control.
+- 🌍 **Infinitely Scalable Multi-Node Support:** Auto-discovers new greenhouse zones via Firebase registry, dynamically spinning up parallel AI worker threads.
+- 📱 **Real-Time PWA Dashboard:** Responsive web interface connecting directly to Firebase for sub-second live telemetry, historic Chart.js overlays, and manual hardware overrides.
+- ⏰ **Smart Pre-Condition Scheduling:** Cron jobs that logically check sensor states before executing (e.g., check water level before morning nutrient cycle).
+- 🔔 **FCM Push Notifications:** Background browser alerts for critical anomalies.
 
 ---
 
-## 🚨 The Problem Statement: The Fragility of Modern Hydroponics
-
-### 1. The Global Agricultural Context
-By 2050, global food demand is projected to increase by **60%**, yet traditional soil-based agriculture already consumes **70% of the world's freshwater** and is increasingly disrupted by climate change. Controlled Environment Agriculture (CEA), specifically hydroponics, offers a sustainable alternative: it utilizes up to **90% less water** and yields **10x more produce** per acre. 
-
-### 2. The Bottleneck: Rigid Automation & Yield Loss
-Despite its immense potential, hydroponics is a highly volatile and unforgiving environment. Because crops grow in water rather than soil, the system lacks natural chemical buffering. A sudden deviation in pH or Electrical Conductivity (EC) can cause irreversible nutrient lockout or root death within **24 to 48 hours**.
-
-Currently, **over 80%** of automated hydroponic systems rely on traditional, rigid microcontroller logic (e.g., `if pH < 5.5 then Turn_On_Pump()`). This "dumb automation" creates severe negative impacts:
-- **Catastrophic Blind Dosing:** Rule-based systems lack contextual awareness. If a sensor drifts, gets dirty, or disconnects, a traditional controller will relentlessly dump acid or nutrients into the water reservoir to "fix" the false reading, effectively poisoning the entire crop. 
-- **Yield Destruction:** Due to delayed human intervention, sensor anomalies, and automation misfires, small-to-medium hydroponic farmers report annual crop losses averaging **20% to 30%**.
-- **Alert Fatigue & Operational Paralysis:** Existing IoT setups bombard growers with raw data alerts (e.g., "Warning: Temp High"). The farmer must stop working, manually interpret the data, calculate the required correction, and travel to the greenhouse to fix it. This creates a massive bottleneck for scaling operations.
-
-**The Solution Gap:** The industry desperately needs to move beyond passive monitoring and rigid rules. It requires a resilient, **context-aware AI agent** capable of analyzing complex multi-sensor telemetry, understanding crop-specific biology, and safely calculating exact corrective commands autonomously—replicating the real-time decisions of an expert agronomist.
-
----
-
-## ✨ Key Features & Capabilities
-
-- 🧠 **LLM-Driven Anomaly Resolution**: The system doesn't just trigger an alarm; it analyzes the context (e.g., *EC is 4.0, max is 3.0 mS/cm*) and generates the exact JSON command needed to fix it (e.g., `DOSE fresh_water_pump for 10 seconds`).
-- 🤖 **3-Tiered Automation Modes**:
-  - **ADVISORY**: The AI leaves text suggestions in the log but touches no hardware.
-  - **SEMI-AUTO (Human-in-the-Loop)**: The AI queues commands as `WAITING_CONFIRMATION`. The user must click "Approve" on the web dashboard before the ESP32 executes them.
-  - **FULL AUTO**: Commands are immediately sent to the ESP32 for execution.
-- 🌍 **Dynamic Multi-Node Support**: Capable of managing an infinite number of independent grow zones. The backend auto-discovers nodes from the Firebase registry and spins up parallel AI agents for each one.
-- 📱 **Real-Time Web Dashboard**: A responsive, vanilla JS/CSS frontend connecting directly to Firebase. Features live telemetry, interactive charts, and a hardware override panel.
-- ⏰ **Smart Sensor-Aware Scheduled Tasks**: Go beyond blind cron jobs. Schedule a `morning_nutrient_topup`, and the AI will check if the EC actually needs topping up before dosing.
-- 🔔 **FCM Browser Push Notifications**: Get notified of anomalies instantly, even when the dashboard tab is closed.
-- 🛡️ **Anti-Spam & Cooldowns**: Built-in cooling periods prevent the AI from repeatedly dumping nutrients into the tank while waiting for the water to mix.
-
----
-
-## 🏗️ Architecture
-
-The entire system revolves around **Firebase Realtime Database** acting as the single source of truth/message broker.
+## 🏗️ System Architecture
 
 ```text
 ┌──────────────┐         reads telemetry          ┌──────────────────┐
@@ -69,73 +59,53 @@ The entire system revolves around **Firebase Realtime Database** acting as the s
                        └──────────────────┘
 ```
 
----
-
-## 📂 Component Breakdown
-
-### 1. The Python Backend (`backend/`)
-- **`main.py`**: The standalone microservice entry point. Initializes Firebase and starts the background agent loops.
-- **`hydro_agent_loop.py`**: The main heartbeat. Runs every 60 seconds per node. Pulls sensors, checks thresholds, and flags anomalies.
-- **`crop_profiles.json`**: The central biological intelligence database. Contains optimum thresholds for different crops natively synced to Firebase.
-- **`ai_decision_engine.py`**: Constructs the prompt for Gemini when an anomaly is found, asking it to generate a corrective action.
-- **`task_scheduler.py`**: Reads "cron-like" jobs from Firebase and executes them, but only if the sensor conditions (e.g., `check_sensor: ec`, `check_below_min: true`) are met.
-- **`push_notifier.py`**: Uses the Firebase Admin SDK to send FCM push alerts to registered browser clients.
-- **`command_cooldown.py`**: Enforces a time lock on specific devices (e.g., nutrient pumps) so the AI doesn't double-dose before the water mixes.
-
-### 2. The Web Frontend (`frontend/`)
-- **`hydroponics.html / css / js`**: A dark-mode, mobile-responsive dashboard. Includes a node-switching dropdown that instantly detaches and reattaches Firebase listeners without reloading the page.
-- **`sw.js` & `notifications.js`**: Service worker implementation for receiving background Firebase Cloud Messaging (FCM) payloads.
-- **`Chart.js`**: Renders live historical trend overlays for pH and EC.
-- **`Toastify.js`**: Used for non-intrusive UI alerts when switching nodes or modes.
-
-### 3. The ESP32 Hardware
-- Acts as a dumb terminal. 
-- Loops through sensors (pH gravity analog, EC, DS18B20 Water Temp, DHT22 Air Temp/Humidity) and pushes `currentState` to Firebase.
-- Subscribes to `hydroponics/node_id/command_queue`. When a new `PENDING` command arrives, it parses the JSON (`device`, `action`, `duration_sec`), drives the GPIO relay HIGH for the requested duration, and marks the command as `SUCCESS`.
+## 🛠️ Tech Stack
+- **AI/Logic:** Python 3, OpenAI GPT-4o-mini API
+- **Realtime Broker:** Firebase Realtime Database & Admin SDK
+- **Frontend:** HTML5/CSS3, Vanilla JavaScript, Chart.js, Toastify
+- **Hardware Integrations:** ESP32, DHT22 (Air), DS18B20 (Water), Analog pH/EC sensors
 
 ---
 
-## 🚀 Installation & Setup
+## 🚀 Quick Setup
 
-### 1. Firebase Setup
-You need a Firebase project with:
-1. **Realtime Database** enabled.
-2. **Cloud Messaging (FCM V1)** enabled.
-3. A Service Account Key JSON.
+### 1. Cloud & Database Configuration
+1. Create a Firebase project with **Realtime Database** & **Cloud Messaging**.
+2. Generate a Service Account Key JSON.
+3. Import `firebase_hydro_import.json` into your Realtime Database root to structure your initial farm configuration.
 
-### 2. Database Structure Initialization
-Import the provided JSON blueprint into your Firebase root to set up the necessary schema:
-```text
-hydroponics/
-  nodes/
-    node_02/          <-- Node registry (Add more here)
-  node_02/
-    crop_details/     <-- Crop info: name, location, planting date
-    sensors/          <-- Hardware pushes here
-    devices/          <-- Hardware reads/updates state here
-    command_queue/    <-- AI pushes commands here
-    scheduled_tasks/  <-- Smart crons
-```
-
-### 3. Backend Setup
+### 2. Microservice Backend
 ```bash
+git clone https://github.com/HarshalAndhale9657/EcoAgriGrid.git
+cd EcoAgriGrid
+
+# Setup virtual environment
 python -m venv venv
-source venv/Scripts/activate  # (Windows) or 'source venv/bin/activate' (Mac/Linux)
+source venv/Scripts/activate # Windows
+# source venv/bin/activate # Mac/Linux
+
+# Install dependencies
 pip install -r requirements.txt
+
+# Create .env file with your credentials
+# OPENAI_API_KEY=your_key
+# FIREBASE_CREDENTIALS_PATH=ecoagrigrid-iot-firebase-adminsdk.json
+
+# Start the AI Agent Service
 python backend/main.py
 ```
-*Note: Ensure your `.env` contains your `GEMINI_API_KEY`s and Firebase config path.*
 
-### 4. Frontend Setup
-Deploy the `frontend/` folder to any static host (Vercel, Netlify, GitHub Pages, or serve it directly via the Flask backend routes). Update `js/firebase-config.js` with your Firebase web configuration credentials.
+### 3. Frontend Dashboard
+Serve the `frontend/` directory using any static web server (Vercel, Netlify, or a local Live Server). Ensure `js/firebase-config.js` is populated with your public Firebase web config.
 
 ---
 
-## 🔮 Roadmap
+## 🔮 Future Roadmap (Scaling from Hackathon to Enterprise)
+- [ ] **Predictive Yield Analysis:** Export sensor/fault history to BigQuery for long-term ML regression models.
+- [ ] **Computer Vision Integration:** Incorporate ESP32-CAM streams so the AI can detect leaf tip burn or necrosis before chemical sensors register EC spikes.
+- [ ] **Mesh Networking:** Allow offline hardware communication for deep-rural greenhouses with intermittent internet.
 
-- [x] Multi-node dynamic discovery.
-- [x] Notification permission flow and push alerts.
-- [x] Sensor-aware scheduled tasks preventing blind dosing.
-- [x] Mobile-responsive UI overhaul.
-- [ ] **Data Logging Pipeline**: Export 30-day historical `sensor_fault` data to BigQuery for long-term yield analysis.
-- [ ] **Computer Vision**: Integrate ESP32-CAM images with Gemini Vision to detect tip burn or leaf necrosis before sensors catch EC spikes.
+<br/>
+<div align="center">
+  <i>Built with ❤️ for sustainable agriculture and next-gen hardware abstraction.</i>
+</div>
