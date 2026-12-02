@@ -1,111 +1,62 @@
-<div align="center">
-  <img src="https://img.shields.io/badge/Status-Production_Ready-success?style=for-the-badge&logo=appveyor" />
-  <img src="https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python" />
-  <img src="https://img.shields.io/badge/OpenAI-GPT--4o--mini-black?style=for-the-badge&logo=openai" />
-  <img src="https://img.shields.io/badge/Firebase-Realtime_DB-orange?style=for-the-badge&logo=firebase" />
-  <h1>🌱 EcoAgriGrid</h1>
-  <h3>AI-Powered, Autonomous Hydroponics Control Center</h3>
-  <p>Transforming rigid hardware automation into context-aware, LLM-driven agricultural intelligence.</p>
-</div>
+# EcoAgriGrid
 
----
+A control centre for hydroponic farms where an LLM (GPT-4o-mini) reads sensor data from Firebase, compares it with crop-specific thresholds and proposes pump and light commands. Built to explore replacing fixed if-this-then-that rules with context-aware decisions that sit behind safety checks and optional human approval.
 
-## 📖 The Problem: Fragile "Dumb" Automation
+## What it does
 
-By 2050, global food demand will increase by **60%**, while traditional agriculture already consumes **70% of the world's freshwater**. Controlled Environment Agriculture (CEA), like hydroponics, uses **90% less water** and yields **10x more produce**.
+- **LLM decision loop:** every 60 seconds, per node, the backend sends sensors, available hardware, thresholds, crop info and safety state to GPT-4o-mini and gets back a JSON status summary plus commands (`DOSE`, `TURN_ON`, `TURN_OFF`) with reasoning.
+- **Three autonomy modes:** `ADVISORY` (log only), `SEMI_AUTO` (commands wait in the queue as `WAITING_CONFIRMATION` for approval on the dashboard) and `AUTO`.
+- **Rule-based safety layer:** emergency stop, dry-run protection when the tank sensor is disconnected, and sensor-failure handling run outside the LLM (`backend/safety_agent.py`).
+- **Crop profiles and schedules:** thresholds are synced from `backend/crop_profiles.json` (5 crops); scheduled tasks such as a morning nutrient dose only fire if a sensor check confirms they are needed.
+- **Dashboard and chat:** a static web dashboard with live readings, Chart.js history, manual overrides, push notifications (FCM) and a chat widget backed by a small Flask API (`POST /hydro/chat`).
+- **Multi-node:** nodes registered under `hydroponics/nodes` in Firebase each get their own agent and scheduler thread.
 
-**The Catch:** Hydroponics is unforgiving. A sudden deviation in pH or Electrical Conductivity (EC) can cause root death within 24 hours. Current industrial systems rely on rigid `If-This-Then-That` microcontroller logic. 
-- ❌ **Blind Dosing:** If a sensor drifts, traditional systems continuously dump acid into the reservoir, poisoning the crop.
-- ❌ **Overwhelming Alerts:** Farmers face alert fatigue, receiving raw data instead of actionable solutions.
-- ❌ **Yield Loss:** Automation misfires result in a 20-30% annual crop loss for medium-scale farmers.
+## How it works
 
-## ✨ The Solution: EcoAgriGrid
-
-**EcoAgriGrid** fundamentally abstracts decision-making away from the hardware. It turns IoT microcontrollers (ESP32) into **Thin Clients** that simply stream telemetry and execute API commands. The heavy lifting is routed to our highly decoupled Python backend powered by the **GPT-4o** Large Language Model.
-
-The AI analyzes complex multi-variable telemetry, references biological crop profiles, and generates exact JSON commands to correct anomalies—replicating the real-time decisions of an expert agronomist.
-
-### 🌟 Key Capabilities
-- 🧠 **Context-Aware LLM Engine:** Instead of triggering an alarm, the AI understands the biological context (e.g., "EC is 4.0, max is 3.0 mS/cm") and generates precise corrective commands (`DOSE fresh_water_pump for 10s`).
-- 🛡️ **3-Tiered Autonomy:**
-  - **Advisory:** AI suggests actions in logs.
-  - **Semi-Auto:** Commands are queued as `WAITING_CONFIRMATION` pending human approval on the dashboard.
-  - **Full-Auto:** Closed-loop, zero-touch operational control.
-- 🌍 **Infinitely Scalable Multi-Node Support:** Auto-discovers new greenhouse zones via Firebase registry, dynamically spinning up parallel AI worker threads.
-- 📱 **Real-Time PWA Dashboard:** Responsive web interface connecting directly to Firebase for sub-second live telemetry, historic Chart.js overlays, and manual hardware overrides.
-- ⏰ **Smart Pre-Condition Scheduling:** Cron jobs that logically check sensor states before executing (e.g., check water level before morning nutrient cycle).
-- 🔔 **FCM Push Notifications:** Background browser alerts for critical anomalies.
-
----
-
-## 🏗️ System Architecture
-
-```text
-┌──────────────┐         reads telemetry          ┌──────────────────┐
-│              │ ───────────────────────────────> │                  │
-│ ESP32 Node 1 │    Firebase Realtime Database    │ Python Backend   │
-│ (Thin Client)│ <─────────────────────────────── │ (AI Agent / LLM) │
-│              │         writes commands          │                  │
-└──────────────┘                                  └──────────────────┘
-       ^                                                   ^
-       │                 reads real-time data              │
-       │               receives push alerts                │
-       └───────────────────────────────────────────────────┘
-                       ┌──────────────────┐
-                       │                  │
-                       │   Web Dashboard  │
-                       │    (Frontend)    │
-                       │                  │
-                       └──────────────────┘
+```mermaid
+graph LR
+  ESP[ESP32 node or mock simulator] -->|telemetry| FB[(Firebase Realtime DB)]
+  FB --> AG[Python agent: safety rules + GPT-4o-mini]
+  AG -->|commands / logs| FB
+  FB <--> UI[Web dashboard]
+  UI -->|chat| API[Flask :8080]
+  API --> AG
 ```
 
-## 🛠️ Tech Stack
-- **AI/Logic:** Python 3, OpenAI GPT-4o-mini API
-- **Realtime Broker:** Firebase Realtime Database & Admin SDK
-- **Frontend:** HTML5/CSS3, Vanilla JavaScript, Chart.js, Toastify
-- **Hardware Integrations:** ESP32, DHT22 (Air), DS18B20 (Water), Analog pH/EC sensors
+The hardware side is not in this repo: `backend/mock_hardware_simulator.py` stands in for an ESP32 by executing queued commands and writing results back.
 
----
+## Quickstart
 
-## 🚀 Quick Setup
+Requires Python 3.10+, a Firebase project (Realtime Database, Cloud Messaging) and an OpenAI API key.
 
-### 1. Cloud & Database Configuration
-1. Create a Firebase project with **Realtime Database** & **Cloud Messaging**.
-2. Generate a Service Account Key JSON.
-3. Import `firebase_hydro_import.json` into your Realtime Database root to structure your initial farm configuration.
-
-### 2. Microservice Backend
 ```bash
 git clone https://github.com/HarshalAndhale9657/EcoAgriGrid.git
 cd EcoAgriGrid
-
-# Setup virtual environment
-python -m venv venv
-source venv/Scripts/activate # Windows
-# source venv/bin/activate # Mac/Linux
-
-# Install dependencies
+python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-
-# Create .env file with your credentials
-# OPENAI_API_KEY=your_key
-# FIREBASE_CREDENTIALS_PATH=ecoagrigrid-iot-firebase-adminsdk.json
-
-# Start the AI Agent Service
-python backend/main.py
+# import firebase_hydro_import.json into your Realtime Database root, add a .env, then
+python backend/main.py                             # agent + chat API on :8080
 ```
 
-### 3. Frontend Dashboard
-Serve the `frontend/` directory using any static web server (Vercel, Netlify, or a local Live Server). Ensure `js/firebase-config.js` is populated with your public Firebase web config.
+Serve `frontend/` with any static server (or `firebase.json` hosting) after putting your own web config in `frontend/js/firebase-config.js`. The chat widget calls `http://localhost:8080`.
 
----
+| Variable | Purpose | Default |
+|---|---|---|
+| `OPENAI_API_KEY` | GPT-4o-mini calls | none |
+| `FIREBASE_CREDENTIALS_PATH` | Firebase Admin service-account JSON (keep out of git) | `ecoagrigrid-iot-firebase-adminsdk.json` |
+| `FIREBASE_DATABASE_URL` | Realtime Database URL | project default in `backend/main.py` |
 
-## 🔮 Future Roadmap (Scaling from Hackathon to Enterprise)
-- [ ] **Predictive Yield Analysis:** Export sensor/fault history to BigQuery for long-term ML regression models.
-- [ ] **Computer Vision Integration:** Incorporate ESP32-CAM streams so the AI can detect leaf tip burn or necrosis before chemical sensors register EC spikes.
-- [ ] **Mesh Networking:** Allow offline hardware communication for deep-rural greenhouses with intermittent internet.
+## Tech stack
 
-<br/>
-<div align="center">
-  <i>Built with ❤️ for sustainable agriculture and next-gen hardware abstraction.</i>
-</div>
+Python, OpenAI API (GPT-4o-mini), Firebase Realtime Database and Admin SDK, APScheduler-style threaded schedulers, Flask, vanilla JS with Chart.js and Toastify, ESP32 sensors (DHT22, DS18B20, analog pH/EC) as the intended hardware.
+
+## Limitations
+
+- Not validated on a real farm; the repo contains no firmware and the demonstrated hardware path is the simulator.
+- LLM output is only loosely validated, so use `ADVISORY` or `SEMI_AUTO` before trusting `AUTO` with real pumps.
+- The dashboard needs the Firebase project and its rules to be set up by you; `firebase-config.js` holds the author's public web config.
+- Only `node_02` has sample data; there are no automated tests (`test_history*.py` are manual scripts).
+
+## License
+
+[MIT](LICENSE)

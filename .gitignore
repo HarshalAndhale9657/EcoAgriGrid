@@ -4,3 +4,4 @@ venv
 *firebase-adminsdk.json
 *.log
 __pycache__/
+*.pyc
