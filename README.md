@@ -48,12 +48,12 @@ Serve `frontend/` with any static server (or `firebase.json` hosting) after putt
 
 ## Tech stack
 
-Python, OpenAI API (GPT-4o-mini), Firebase Realtime Database and Admin SDK, APScheduler-style threaded schedulers, Flask, vanilla JS with Chart.js and Toastify, ESP32 sensors (DHT22, DS18B20, analog pH/EC) as the intended hardware.
+Python, OpenAI API (GPT-4o-mini), Firebase Realtime Database and Admin SDK, threaded schedulers, Flask, vanilla JS with Chart.js and Toastify, ESP32 sensors (DHT22, DS18B20, analog pH/EC) as the intended hardware.
 
 ## Limitations
 
 - Not validated on a real farm; the repo contains no firmware and the demonstrated hardware path is the simulator.
-- LLM output is only loosely validated, so use `ADVISORY` or `SEMI_AUTO` before trusting `AUTO` with real pumps.
+- An LLM can issue wrong commands; use `ADVISORY` or `SEMI_AUTO` before trusting `AUTO` with real pumps.
 - The dashboard needs the Firebase project and its rules to be set up by you; `firebase-config.js` holds the author's public web config.
 - Only `node_02` has sample data; there are no automated tests (`test_history*.py` are manual scripts).
 
